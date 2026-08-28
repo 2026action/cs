@@ -12,19 +12,8 @@ auth-dir: "~/.cli-proxy-api"
 debug: ${DEBUG:-false}
 EOF
 
-# === Start cli-proxy-api in background ===
-/CLIProxyAPI/CLIProxyAPI -config /CLIProxyAPI/config.yaml &
-CLIPROXY_PID=$!
-echo "[entrypoint] cli-proxy-api started (PID: $CLIPROXY_PID)"
+echo "[entrypoint] config.yaml written (port=${PORT:-8317}, debug=${DEBUG:-false})"
 
-# === Trap SIGTERM/SIGINT to clean up ===
-cleanup() {
-    echo "[entrypoint] shutting down..."
-    kill $CLIPROXY_PID 2>/dev/null || true
-    exit 0
-}
-trap cleanup TERM INT
-
-# === Start cloudflared tunnel (foreground, keeps container alive) ===
-echo "[entrypoint] starting cloudflared tunnel..."
-exec cloudflared tunnel --no-autoupdate run --token "${TUNNEL_TOKEN}"
+# === Run cli-proxy-api in foreground (keeps container alive) ===
+echo "[entrypoint] starting cli-proxy-api..."
+exec /CLIProxyAPI/CLIProxyAPI -config /CLIProxyAPI/config.yaml

@@ -1,9 +1,4 @@
-FROM cloudflare/cloudflared:latest AS cloudflared
-
 FROM eceasy/cli-proxy-api:latest
-
-# Copy cloudflared binary (multi-arch handled by Docker)
-COPY --from=cloudflared /usr/local/bin/cloudflared /usr/local/bin/cloudflared
 
 # Entrypoint script
 COPY entrypoint.sh /entrypoint.sh
