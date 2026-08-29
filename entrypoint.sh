@@ -2,7 +2,7 @@
 set -e
 
 # === Generate cli-proxy-api config.yaml ===
-cat > /CLIProxyAPI/config.yaml << EOF
+cat > /CLIProxyAPI/config.yaml << EOF2
 host: "${HOST:-}"
 port: ${PORT:-8317}
 remote-management:
@@ -10,9 +10,17 @@ remote-management:
   secret-key: "${MANAGEMENT_PASSWORD:-}"
 auth-dir: "~/.cli-proxy-api"
 debug: ${DEBUG:-false}
-EOF
+EOF2
 
 echo "[entrypoint] config.yaml written (port=${PORT:-8317}, debug=${DEBUG:-false})"
+
+# === Start Cloudflare Tunnel in background (if token provided) ===
+if [ -n "$TUNNEL_TOKEN" ]; then
+  echo "[entrypoint] starting cloudflared tunnel..."
+  cloudflared tunnel --no-autoupdate run --token "$TUNNEL_TOKEN" &
+else
+  echo "[entrypoint] TUNNEL_TOKEN not set, skipping cloudflared"
+fi
 
 # === Run cli-proxy-api in foreground (keeps container alive) ===
 echo "[entrypoint] starting cli-proxy-api..."
